@@ -1,7 +1,7 @@
 """EECS 568 course project baseline: in-hospital mortality on PyHealth's synthetic MIMIC-III.
 
 Environment (Python 3.11):  pip install -r requirements.txt
-Data: unzip the official synthetic_mimic3_eecs568.zip from Canvas into ./data/ and verify it:
+Data: the six CSVs are expected in ./synthetic_mimic3/ next to this script (override with --root). Verify them:
     python baseline_synthetic_mimic3_rnn.py --verify
 Run the baseline for each task (10 epochs) with the three seeds required for the report:
     python baseline_synthetic_mimic3_rnn.py --task mortality --model rnn --seed 42   # then 43, 44
@@ -22,6 +22,9 @@ from pyhealth.trainer import Trainer
 from pyhealth.utils import set_seed
 
 MODELS = {"rnn": RNN, "retain": RETAIN, "transformer": Transformer}
+# Data lives in synthetic_mimic3/ next to this script; resolve it from the script's location
+# so the default works no matter which directory the script is run from.
+DEFAULT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "synthetic_mimic3")
 SPLIT_SEED = 42  # the data split is the same for every run; --seed only changes model init and training
 
 # SHA-256 of the official course files (synthetic_mimic3_eecs568.zip on Canvas)
@@ -93,7 +96,7 @@ TASKS = {"mortality": in_hospital_mortality_fn, "los": prolonged_los_fn}
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="./data/synthetic_mimic3", help="folder with the six official CSV files")
+    ap.add_argument("--root", default=DEFAULT_ROOT, help="folder with the six official CSV files")
     ap.add_argument("--verify", action="store_true", help="check SHA-256 of the data files and exit")
     ap.add_argument("--task", choices=TASKS, default="mortality")
     ap.add_argument("--model", choices=MODELS, default="rnn")
